@@ -1,0 +1,729 @@
+---
+lang: zh
+ref: 2026-12-27-cursor-libtv-ai-tide
+layout: post
+title: "在大模型的潮汐中找位置：Cursor 与 LibTV 的战略演进"
+date: 2026-12-27
+tags: [AI 总结]
+excerpt: "从 2022 到 2026 年底，软件编码的 Cursor（Anysphere）与视觉创作的 LibTV（演语科技 / Evoken）最初都没有从零预训练通用基模，却分别通过工作台控制权、专用模型与沙盒 RL，以及开源社区到多模型工业片场的跃迁，在基础模型潮汐之上建立起独立阵地。"
+---
+
+<style scoped>
+.tide-doc {
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --bg: #ffffff;
+  --bg-soft: #f8fafc;
+  --bg-subtle: #f1f5f9;
+  --brand: #312e81;
+  --brand-soft: #eef2ff;
+  --cobalt: #1e40af;
+  --cobalt-bright: #2563eb;
+  --cobalt-soft: #eff6ff;
+  --cobalt-border: #bfdbfe;
+  --terracotta: #c2410c;
+  --terracotta-bright: #ea580c;
+  --terracotta-soft: #fff7ed;
+  --terracotta-border: #fed7aa;
+  --font-sans: "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --radius: 12px;
+
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.85;
+  -webkit-text-size-adjust: 100%;
+}
+
+.tide-doc, .tide-doc * {
+  box-sizing: border-box;
+}
+
+.tide-doc strong, .tide-doc b {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Cover metadata band */
+.tide-doc .report-head {
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tide-doc .kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 12px;
+}
+
+.tide-doc .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.tide-doc .eyebrow-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tide-doc .eyebrow-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.tide-doc .eyebrow-dots .dot-c { background: var(--cobalt-bright); }
+.tide-doc .eyebrow-dots .dot-l { background: var(--terracotta-bright); }
+
+.tide-doc .chapter-jump {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tide-doc .chapter-jump a {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 3px 11px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.tide-doc .chapter-jump a.jump-cursor {
+  color: var(--cobalt);
+  background: var(--cobalt-soft);
+  border: 1px solid var(--cobalt-border);
+}
+
+.tide-doc .chapter-jump a.jump-libtv {
+  color: var(--terracotta);
+  background: var(--terracotta-soft);
+  border: 1px solid var(--terracotta-border);
+}
+
+.tide-doc .chapter-jump a:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.tide-doc .meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.tide-doc .meta-bar span strong {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* Figures */
+.tide-doc .report-figure {
+  margin: 26px 0 30px;
+}
+
+.tide-doc .figure-frame {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #f6f4ee;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  cursor: zoom-in;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tide-doc .figure-frame:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+}
+
+.tide-doc .figure-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.tide-doc .figure-caption {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.tide-doc .figure-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background: var(--bg-subtle);
+  padding: 2px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* Lead callout */
+.tide-doc .lead-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 18px 22px;
+  margin: 24px 0 36px;
+}
+
+.tide-doc .lead-box p {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.tide-doc .lead-box p:last-child {
+  margin-bottom: 0;
+}
+
+/* Body prose */
+.tide-doc p {
+  margin: 0 0 16px;
+  text-align: justify;
+  text-justify: inter-ideograph;
+}
+
+/* Chapters */
+.tide-doc .chapter {
+  margin-top: 52px;
+}
+
+.tide-doc .chapter-header {
+  padding-top: 22px;
+  margin-bottom: 22px;
+  border-top: 2px solid var(--line);
+}
+
+.tide-doc .chapter-cursor .chapter-header {
+  border-top-color: var(--cobalt-bright);
+}
+
+.tide-doc .chapter-libtv .chapter-header {
+  border-top-color: var(--terracotta-bright);
+}
+
+.tide-doc .chapter-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.tide-doc .chapter-cursor .chapter-kicker {
+  color: var(--cobalt);
+  background: var(--cobalt-soft);
+  border: 1px solid var(--cobalt-border);
+}
+
+.tide-doc .chapter-libtv .chapter-kicker {
+  color: var(--terracotta);
+  background: var(--terracotta-soft);
+  border: 1px solid var(--terracotta-border);
+}
+
+.tide-doc .chapter-header h2 {
+  font-size: clamp(21px, 3vw, 26px);
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--ink);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* Stages */
+.tide-doc .stage {
+  margin-top: 34px;
+}
+
+.tide-doc .stage-era {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.tide-doc .stage-era::before {
+  content: "";
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+  display: inline-block;
+}
+
+.tide-doc .chapter-cursor .stage-era { color: var(--cobalt-bright); }
+.tide-doc .chapter-libtv .stage-era { color: var(--terracotta-bright); }
+
+.tide-doc .stage h3 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+/* Technical spec cards */
+.tide-doc .spec-stack {
+  margin: 20px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tide-doc .spec-note {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cobalt-bright);
+  border-radius: 0 10px 10px 0;
+  padding: 15px 18px;
+}
+
+.tide-doc .spec-note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.tide-doc .spec-note-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tide-doc .spec-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cobalt);
+  background: var(--cobalt-soft);
+  border: 1px solid var(--cobalt-border);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.tide-doc .spec-note p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+/* Editorial aside boxes */
+.tide-doc .editorial-aside {
+  margin: 22px 0 24px;
+  padding: 16px 20px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  border-left: 4px solid var(--muted);
+}
+
+.tide-doc .chapter-cursor .editorial-aside {
+  border-left-color: var(--cobalt-bright);
+  background: #f8fbff;
+}
+
+.tide-doc .chapter-libtv .editorial-aside {
+  border-left-color: var(--terracotta-bright);
+  background: #fffcf8;
+}
+
+.tide-doc .aside-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.tide-doc .chapter-cursor .aside-label { color: var(--cobalt); }
+.tide-doc .chapter-libtv .aside-label { color: var(--terracotta); }
+
+.tide-doc .editorial-aside p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.82;
+  color: var(--ink-2);
+}
+
+.tide-doc .editorial-aside p:last-child {
+  margin-bottom: 0;
+}
+
+/* Colophon */
+.tide-doc .colophon {
+  margin-top: 52px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.tide-doc .colophon-mark {
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+
+/* Lightbox */
+.tide-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.tide-lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tide-lightbox img {
+  max-width: min(1240px, 94vw);
+  max-height: 82vh;
+  border-radius: 8px;
+  background: #f6f4ee;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  margin: 0;
+}
+
+.tide-lightbox-caption {
+  margin: 14px 0 0;
+  color: #e2e8f0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  max-width: 720px;
+  text-align: center;
+}
+
+.tide-lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #1e293b;
+  color: #ffffff;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tide-lightbox-close:hover {
+  background: #334155;
+}
+
+@media (max-width: 600px) {
+  .tide-doc {
+    font-size: 15.5px;
+  }
+  .tide-doc .lead-box,
+  .tide-doc .editorial-aside,
+  .tide-doc .spec-note {
+    padding: 14px 15px;
+  }
+  .tide-doc .chapter {
+    margin-top: 40px;
+  }
+}
+</style>
+
+<div class="tide-doc">
+  <!-- Report Metadata Header -->
+  <div class="report-head">
+    <div class="kicker-row">
+      <div class="eyebrow">
+        <span class="eyebrow-dots" aria-hidden="true"><span class="dot-c"></span><span class="dot-l"></span></span>
+        <span>非基模厂商演进纪实 · 案例观察</span>
+      </div>
+      <div class="chapter-jump" aria-label="章节导航">
+        <a class="jump-cursor" href="#chapter-cursor">01 Cursor</a>
+        <a class="jump-libtv" href="#chapter-libtv">02 LibTV</a>
+      </div>
+    </div>
+    <div class="meta-bar">
+      <span><strong>案例样本：</strong>Anysphere (Cursor) / Evoken (LibTV)</span>
+      <span><strong>时间跨度：</strong>2022 — 2026.12</span>
+      <span><strong>阅读时间：</strong>约 8 分钟</span>
+    </div>
+  </div>
+
+  <!-- Hero Illustration -->
+  <figure class="report-figure">
+    <div class="figure-frame" data-tide-lightbox="/assets/posts/2026-12-27-cursor-libtv-ai-tide/hero.jpg" data-caption="在翻涌的基础大模型浪潮之上，左侧的开发者编程工作台与右侧的影视导演工作台，各自在潮汐之上建立起面向终端用户的独立阵地。">
+      <img src="/assets/posts/2026-12-27-cursor-libtv-ai-tide/hero.jpg" alt="在大模型的潮汐中找位置主视觉插图" />
+    </div>
+    <figcaption class="figure-caption">
+      <span class="figure-tag">FIG. 00 / 题图</span>
+      <span>基础模型潮汐之上的两座专业工作台：左侧编程工作站，右侧影视片场（点击图片可放大）</span>
+    </figcaption>
+  </figure>
+
+  <!-- Lead -->
+  <div class="lead-box">
+    <p>从 2023 年至今，几乎每一次基础大模型完成跨代升级，行业里都会重复同一种判断：底层能力越来越强，夹在模型与用户之间的应用层公司终将被吞噬。</p>
+    <p>但在软件编码和视觉创作这两个最先进入大规模实用阶段的领域，占据核心市场位置的代表性产品——<strong>Cursor（Anysphere）</strong> 与 <strong>LibTV（演语科技 / Evoken）</strong>——最初都没有选择从零预训练通用基础大模型。以下是这两家公司从起点到 2026 年底的演进轨迹。</p>
+  </div>
+
+  <!-- CHAPTER 1: CURSOR -->
+  <section class="chapter chapter-cursor" id="chapter-cursor">
+    <div class="chapter-header">
+      <div class="chapter-kicker">
+        <span>01 / CODE &amp; AGENT</span>
+        <span>·</span>
+        <span>Anysphere · Cursor → Grok Build</span>
+      </div>
+      <h2>一、Cursor：从“改造编辑器”到“用真实环境反向造模型”</h2>
+    </div>
+
+    <figure class="report-figure">
+      <div class="figure-frame" data-tide-lightbox="/assets/posts/2026-12-27-cursor-libtv-ai-tide/cursor.jpg" data-caption="Cursor 三阶段演进：左侧从原有代码编辑器与插件生态中独立 Fork；中部以 Tab 跨行预测与高速补丁落地提速交互；右侧由云端沙盒集群将真实反馈持续反哺给自有模型核心。">
+        <img src="/assets/posts/2026-12-27-cursor-libtv-ai-tide/cursor.jpg" alt="Cursor 战略演进插图" loading="lazy" />
+      </div>
+      <figcaption class="figure-caption">
+        <span class="figure-tag">FIG. 01 / CURSOR</span>
+        <span>从 Fork 编辑器继承插件生态、Tab 与高速补丁提速，到云端沙盒反哺自有模型核心</span>
+      </figcaption>
+    </figure>
+
+    <div class="stage" id="cursor-origin">
+      <div class="stage-era">2022 — 2023 · 起点</div>
+      <h3>一次果断放弃的尝试，和一个反直觉的 Fork 决定</h3>
+      <p>2022 年，四位 MIT 背景的创始人成立 Anysphere 时，最初看中的并不是写代码，而是给机械工程 CAD 软件（如 SolidWorks、Fusion 360）做 AI 助手。他们很快撞上了两堵硬墙：传统工业软件的 API 高度封闭，且市面上缺乏高质量的 3D 建模训练数据。团队意识到自己既没有数据闭环，也缺乏机械工程的领域积累，于是果断放弃了这个方向，转向自己每天都在做的事情——软件开发。</p>
+      <p>2023 年初，GPT-3.5 与 GPT-4 相继亮相，代码生成成为大模型最早展现明确生产力的场景，GitHub Copilot 也已经凭借插件形态在开发者中站稳脚跟。当时摆在 Anysphere 面前的有两条常规路径：一条是顺着 Copilot 的做法，在现有编辑器里开发一个更好用的插件；另一条是从零打造一款全新的 AI 编辑器。</p>
+      <p>团队先尝试了从零自研编辑器，但很快发现，开发者对既有工具链、插件生态和快捷键有着极强的肌肉记忆，重新造一个空白编辑器几乎无法说服用户迁移。可如果退回去做插件，编辑器宿主开放给插件的界面和底层权限又极其有限，根本无法深度接管开发流程。</p>
+      <p>最终，Anysphere 做出了公司历史上最关键的一次底层决策：<strong>直接 Fork 开源的 VS Code</strong>，以此为基础推出 <strong>Cursor</strong>。</p>
+      <p>这个选择在当时引发过不少质疑——很多人不理解为什么需要为了 AI 专门换一个编辑器。但恰恰是这个决定，同时解开了两个死结：对用户而言，原有插件、主题与配置几乎可以零成本迁移；对产品团队而言，他们拿到了编辑器底层运行时与交互界面的完全控制权，不再受制于宿主软件的插件接口。</p>
+    </div>
+
+    <div class="stage" id="cursor-phase1">
+      <div class="stage-era">2024 · 第一轮演进</div>
+      <h3>当大模型“够聪明但太慢、不顺手”，用专用模型补体验</h3>
+      <p>2024 年，以 GPT-4 和 Claude 3.5 Sonnet 为代表的基模已经能够写出相当不错的代码片段，但把它们直接放进日常开发里，体验依然存在明显断层。首先，传统的行尾续写只能往光标后面补全，无法理解开发者正在做的局部重构；其次，大模型改写几百行代码时生成速度极慢，开发者往往需要干等几十秒；再者，面对动辄数千个文件的真实代码库，直接把代码塞进上下文窗口既昂贵又容易丢失重点。</p>
+      <p>Cursor 没有原地等待上游基模自然变快，而是围绕“编辑器内的流畅体感”自训和微调了一批高度专用的模型：</p>
+
+      <div class="spec-stack">
+        <div class="spec-note">
+          <div class="spec-note-head">
+            <span class="spec-note-title">Cursor Tab（早期称 Copilot++）</span>
+            <span class="spec-pill">Sparse MoE · 低个位数 B 激活估算</span>
+          </div>
+          <p>它不再只是续写下一行代码，而是结合开发者刚刚做过的几次编辑动作，预测接下来整块代码该如何修改、光标下一步应该跳到哪一行。用户连续按下 Tab 键，代码就像顺着思路自动生长出来。官方并未公开该模型的精确参数量，仅披露其采用自研的稀疏混合专家（Sparse MoE）架构，并结合开发者每日接受或拒绝补全的真实反馈进行在线强化学习（一天内多次更新权重）。为了守住百毫秒以内的实时响应门槛，业内工程分析通常将其单次推理的激活参数量估算在低个位数十亿（数 B）级别，离线训练阶段则借助 20B 以上更大规模的模型做蒸馏。</p>
+        </div>
+
+        <div class="spec-note">
+          <div class="spec-note-head">
+            <span class="spec-note-title">Fast Apply（推测编辑）</span>
+            <span class="spec-pill">Llama-3-70B 微调 · ~1,000 tokens/s</span>
+          </div>
+          <p>针对旗舰大模型改写大文件过慢的瓶颈，Cursor 把流程拆成两步：让外部旗舰模型只负责输出“打算怎么改”的简明思路，再把实际合并进源码文件的脏活交给专门微调的模型执行。据 Cursor 在 2024 年中的官方技术博客披露，这一模块用的并不是小模型，而是基于 700 亿参数的开源模型 Llama-3-70B 针对全文件编辑任务微调而来；通过自研的“推测编辑（Speculative Edits）”推理加速技术（由 Fireworks AI 等基础设施承载），它比原版 70B 自回归推理提速约 13 倍，将写入速度拉升到每秒约 1,000 tokens，使几百行长文件的修改几乎变成瞬时完成。</p>
+        </div>
+
+        <div class="spec-note">
+          <div class="spec-note-head">
+            <span class="spec-note-title">代码库检索与排序模型</span>
+            <span class="spec-pill">Embedding &amp; Reranker 专项微调</span>
+          </div>
+          <p>面向真实代码仓的结构与语义专门微调，用来在动辄数千个文件的项目里精准捞出与当前修改最相关的上下文片段，避免盲目堆砌上下文。</p>
+        </div>
+      </div>
+
+      <p>通过这种“外部旗舰模型负责复杂推理 + 自研专用模型负责高频神经反射与高速落地”的分工，Cursor 在 2024 年迅速拉开与传统插件类工具的体感差距，靠开发者口口相传成长为 AI 原生 IDE 的代表产品。</p>
+    </div>
+
+    <div class="stage" id="cursor-phase2">
+      <div class="stage-era">2025 — 2026 · 第二轮演进</div>
+      <h3>当大模型迈向自主 Agent、供应商变成直接对手</h3>
+      <p>2025 年，大模型的能力形态再次跃迁——上下文窗口大幅拉长，原生工具调用和多步骤推理趋于成熟，软件开发开始从“人写代码、AI 补全”转向“人提需求、Agent 跨文件自主完成任务”。Cursor 顺势在 2025 年秋发布 Cursor 2.0，将早期的多文件编辑面板升级为统一的 <strong>Composer / Agent</strong> 架构，支持跨文件修改、运行终端命令并自主跑通测试循环。</p>
+      <p>但同一时期，两股前所未有的压力也迎面撞来。</p>
+      <p>第一股压力来自上游基模厂商的亲自下场。Cursor 最核心的模型供应商 Anthropic 推出了终端原生的 <strong>Claude Code</strong>——它不需要图形化 IDE，直接在命令行里读取全仓、执行脚本、修 Bug 并提交代码，迅速在重度开发者和企业工程团队中赢得极高口碑。Cursor 第一次直面“上游供应商同时成为最强劲竞争对手”的现实；期间团队还曾高调挖来 Claude Code 的核心负责人，但对方入职仅两周便重返 Anthropic，更凸显出两家公司在这一赛道上的正面交锋。</p>
+      <p>第二股压力来自底层的成本结构。2025 年中，随着重度用户高频使用 Agent 调用外部旗舰模型，传统固定月费套餐遭遇严重的算力成本倒挂。Cursor 仓促将原本可预期的 Pro 套餐改为按真实 API 消耗扣减额度，因沟通方式生硬引发全球开发者强烈反弹，最终不得不公开致歉并退费，转而建立更透明的用量阶梯与企业预算控制。</p>
+      <p>双重压力叠加早期 Fast Apply 这类“补短板微调”正逐步被新版基模原生能力吸收，迫使 Cursor 在 2025 年底至 2026 年做出了第二次决定性的战略转向：<strong>下场训练能承担日常主力编码的自有模型（Composer 系列）</strong>。</p>
+      <p>但 Cursor 依然没有选择从零烧钱做通用预训练，而是采取了一条充分利用自身存量优势的路径——<strong>站在顶级开源底座之上，用自家真实的开发环境做大规模强化学习（RL）</strong>。早期 Composer 基于开源的 Qwen 底座；到了 2026 年 3 月发布的 <strong>Composer 2</strong>，则通过商业合作基于开源 1 万亿参数 MoE 底座 <strong>Kimi K2.5</strong>，投入约占总算力四分之三的自有训练算力，进行代码领域的继续预训练与长程 RL。值得一提的是，就在启动这一轮大规模训练前的 2025 年 11 月，Anysphere 刚刚完成由 NVIDIA、Google 等参与的新一轮融资，<strong>估值已达到 293 亿美元</strong>——也正因如此，2026 年 3 月开发者发现这样一家近三百亿美元估值的公司使用了开源 Kimi K2.5 底座时一度引发公开争议，Cursor 随后承认未在发布时注明底座是疏漏，并公开说明了双方授权合作及自研后训练的算力占比。</p>
+
+      <div class="editorial-aside">
+        <div class="aside-label">Compute, Data &amp; RL Sandbox · 算力、数据优势与训练场</div>
+        <p>在训练资源上，到了这个阶段，Cursor 早已不是早期轻资产应用公司的规模。据官方工程博客与基础设施合作方披露，在独立训练 Composer 2 期间，Cursor 依托 NVIDIA、CoreWeave、Fireworks AI 等算力伙伴，已经在<strong>数千至数万卡级别的 NVIDIA H100 与 Blackwell B200（含 NVL72）集群</strong>上运行大规模异步强化学习，并专门针对 MoE 架构开发了自定义 MXFP8 算子。</p>
+        <p>而它真正难以被通用基模厂商直接复制的，是长期沉淀在编辑器入口里的<strong>数据与环境优势</strong>。通用基模的编码训练高度依赖静态开源代码和边界清晰的公开评测题，但真实开发现场的指令往往简短、模糊、上下文残缺，且伴随大量跨文件改动和反复的人机纠偏。Cursor 在 Composer 系列的训练中，把消除这种“训练与部署失配（Train-Test Mismatch）”落到了几个具体环节里：</p>
+        <p>首先是<strong>生产级沙盒与真实任务分布</strong>——它在云端搭起数十万个与线上 Cursor 完全一致的并发沙盒会话，让模型在训练时就使用全仓语义搜索、字符串匹配、文件编辑与终端执行等线上同款工具链，去处理贴近日常分布的模糊多文件任务，并叠加了大规模合成任务。其次是官方披露的<strong>实时在线强化学习（Real-Time RL）</strong>——在严格遵守隐私边界的前提下（开启 Privacy Mode 的企业与个人代码会被完全排除在训练之外并执行零数据留存），<strong>系统从非隐私模式的线上生产会话中持续观测开发者如何采纳、打断、追问和纠正 Agent，将这些真实交互信号汇入高频 on-policy 训练闭环，有时每隔数小时便能推送一次权重更新。</strong>此外，Cursor 还将内部工程师日常发起的真实复杂请求（中位数涉及跨多文件 180 行以上修改）沉淀成内部标尺 <strong>CursorBench</strong>，并在 RL 中内置了应对超长工具调用的“自摘要（Self-summarization）”能力；到 2026 年 5 月发布 <strong>Composer 2.5</strong> 时，进一步引入轨迹中途的文本反馈机制以解决几十万 token 长任务的失误归因问题，并开始接入 SpaceX 与 xAI 的超大规模集群合作（官方提及借助 Colossus 2 级别的算力资源，训练总算力较此前提升了一个数量级）。</p>
+      </div>
+
+      <p>最终，Composer 2.5 接管了大量日常编码、局部修改与子 Agent 任务，速度快且推理成本远低于调用外部旗舰 API，而最复杂的架构规划依然开放给 Claude、GPT 等前沿模型。尽管 2026 年春 Cursor 也曾因自主 Agent 权限管控疏漏导致生产数据库被误删而引发行业对“过度放权”的警觉、并促使全行业收紧沙盒隔离，它依然凭借完整的图形化工作台稳住了全球大量个人开发者与绝大多数大型企业客户——在 2026 年的真实开发现场，许多重度工程师甚至形成了共存习惯：日常在 Cursor 的图形界面里靠 Tab 与行内 Diff 保持编码节奏，同时在侧边终端开着 Claude Code 去跑大规模跨文件重构。</p>
+      <p>到了 2026 年 6 月，为了彻底锁定下一代大规模 RL 所需的底层算力，Anysphere 接受了 SpaceX 以 <strong>600 亿美元</strong>估值发起的全股并购，并于 8 月完成交割，正式接入其旗下的 xAI 与 Colossus 算力基础设施；11 月底，Cursor 桌面端更名为 <strong>Grok Build</strong>，但继续保留了多模型切换与既有的 IDE 工作流。</p>
+    </div>
+  </section>
+
+  <!-- CHAPTER 2: LIBTV -->
+  <section class="chapter chapter-libtv" id="chapter-libtv">
+    <div class="chapter-header">
+      <div class="chapter-kicker">
+        <span>02 / VISUAL &amp; STUDIO</span>
+        <span>·</span>
+        <span>Evoken · LiblibAI → Lovart → LibTV</span>
+      </div>
+      <h2>二、LibTV（演语科技）：从“给开源模型铺路”到“替全网视频模型管片场”</h2>
+    </div>
+
+    <figure class="report-figure">
+      <div class="figure-frame" data-tide-lightbox="/assets/posts/2026-12-27-cursor-libtv-ai-tide/libtv.jpg" data-caption="LibTV 演进示意：在无限画布之上，将分散的节点工作流、分镜资产与微型 3D 导演台（机位、灯光、角色站位）串联，调度多路视频模型生成连续画面。">
+        <img src="/assets/posts/2026-12-27-cursor-libtv-ai-tide/libtv.jpg" alt="LibTV 无限画布与 3D 导演台插图" loading="lazy" />
+      </div>
+      <figcaption class="figure-caption">
+        <span class="figure-tag">FIG. 02 / LIBTV</span>
+        <span>无限画布、节点依赖与微型 3D 导演台构成的工业级 AI 视频片场</span>
+      </figcaption>
+    </figure>
+
+    <div class="stage" id="libtv-origin">
+      <div class="stage-era">2023 — 2024 · 起点</div>
+      <h3>在开源图像模型“能出图、难部署”的缝隙里起家</h3>
+      <p>2023 年 5 月，原字节跳动剪映与 CapCut 全球商业化负责人陈冕创办北京奇点星宇科技有限公司（2026 年更名为北京演语科技有限公司，集团品牌 Evoken）。</p>
+      <p>彼时国内正掀起通用大模型创业热潮，但这家带着鲜明产品与商业化基因的团队，从第一天起就没有打算碰底层基座预训练。他们看到的是一个极其现实的落差：开源的 <strong>Stable Diffusion（SD 1.5）</strong> 已经引爆全球 AI 绘画，LoRA 微调与 ControlNet 插件生态异常活跃，但中国数以百万计的平面设计师、电商美工和游戏原画师，绝大多数既没有高端独立显卡，也被 Python 环境配置、插件冲突和海外模型下载挡在门外。</p>
+      <p>团队顺势推出 <strong>LiblibAI（哩布哩布 AI）</strong>，精准押注 SD 这一条最成熟的开源栈，没有贪多去兼容杂牌模型，而是把海外模型社区、云端 WebUI 在线生图以及在线一键训练 LoRA 全部搬进了浏览器。普通设计师上传二十张图、选好预设，就能在云端训出一个符合特定画风或商品特征的 LoRA 模型并直接出图。</p>
+      <p>起步阶段并非一帆风顺。2023 年底，团队沿用大厂熟悉的打法进行高强度投流与算力补贴，短时间内消耗了大量资金；屋漏偏逢连夜雨，由于早期尚未完成深度合成服务算法备案，产品一度遭遇下架停摆，公司在 2024 年初几乎走到现金流枯竭的边缘。</p>
+      <p>完成合规补课并挺过危机后，团队很快捕捉到了专业用户的新动向：2023 年底至 2024 年，随着电商换装、建筑渲染、线稿上色等商业需求深化，线性界面的 WebUI 已不够用，专业高手开始转向节点式的 <strong>ComfyUI</strong>。LiblibAI 迅速上线云端 ComfyUI，同时做了一层非常务实的产品封装——让懂技术的高手在后台连好几十个复杂节点，前台打包成只暴露两三个参数的“一键工作流应用”，让不懂原理的普通美工直接传图出片。</p>
+      <p>在随后近两年的运营里，LiblibAI 逐渐成长为国内最具影响力的 AI 视觉创作者社区。表面上看它沉淀的是大量 SD 时代的 LoRA 模型权重，但真正构筑起长期底盘的其实是两样不会随旧模型过时的资产：<strong>国内最集中的付费视觉创作者池</strong>，以及<strong>由一线设计师亲手搭出来的数十万条商业视觉工作流 SOP</strong>。</p>
+    </div>
+
+    <div class="stage" id="libtv-phase1">
+      <div class="stage-era">2025 · 第一轮跃迁</div>
+      <h3>当单点生图被基模追平，向上抽离成商业设计 Agent</h3>
+      <p>2025 年，多模态图像基模迎来显著升级。新一代底座原生就能听懂复杂自然语言指令并直接输出高质量画面，过去需要靠反复调参数、叠加多个 LoRA 才能实现的效果开始被基模直接覆盖。如果只守着“开源模型下载站 + 调参工具”，增长天花板肉眼可见。</p>
+      <p>演语科技迅速做了第一次形态跃迁。2025 年 5 月，团队在海外推出一站式 AI 设计 Agent <strong>Lovart</strong>，7 月在国内推出本土化版本 <strong>星流</strong>。</p>
+      <p>这一次，产品彻底隐藏了底层模型与参数的复杂度。设计师不再需要自己找底模、配节点，只需用自然语言描述商业需求——例如为一款新品生成整套电商主图、营销海报和社媒视觉物料——由后台的 Agent 自动拆解步骤并调度多个模型协同完成。过去两年在 LiblibAI 社区里沉淀下来的真实设计链路与商业审美标准，直接化成了 Agent 背后的执行逻辑。Lovart 在海外设计人群中迅速打开局面，帮助公司完成了从“极客向模型社区”到“商业设计生产力软件”的跨越。</p>
+    </div>
+
+    <div class="stage" id="libtv-phase2">
+      <div class="stage-era">2026 · 第二轮跃迁</div>
+      <h3>当视频基模跨过商用门槛，做全网模型的“工业片场”</h3>
+      <p>2026 年初，AI 视频生成赛道迎来决定性的拐点。字节的 Seedance、快手的可灵、阿里的 HappyWan、MiniMax 以及 Sand.ai 的 MAGI-2 等一批国产及全球视频大模型相继跨过商业画面门槛，国内 AI 短剧、网文漫剧和商业信息流广告需求随之井喷。</p>
+      <p>然而，当工作室真正把这些视频模型拉进工业化生产时，立刻遭遇了一套全新的痛点。每一个底层视频模型一次只能生成几秒钟的独立片段，且各有所长——有的在运镜和叙事感上更胜一筹，有的擅长物理写实与打斗特效，有的单秒成本更低。真要制作一部几十集的漫剧或一条高标准商业广告，创作者不得不频繁在五六个网站间来回倒腾素材；更致命的是，换个镜头主角就容易“变脸”、空间透视频繁穿帮，只要改一句台词或调一个景别，往往就得整段重新“抽卡”。</p>
+      <p>2026 年春，演语科技推出 <strong>LibTV</strong>。面对视频大模型的百花齐放，团队坚持了从第一天确立的原则——<strong>依然不自研底层视频大模型</strong>，而是把此前在 ComfyUI 节点流和 Lovart Agent 上攒下的全部工程经验，组装成了一套中立的<strong>全流程视频工业工作台</strong>：</p>
+      <p>它把市面上三十余款主流视频与图像模型全部聚合到同一个界面下，创作者在一部作品里可以按镜头特点随时混搭切换。在操作形态上，它抛弃了简单的对话抽卡框，采用<strong>无限画布与节点式工作流</strong>，将剧本拆解、分镜、生图、视频与音频封装成彼此相连的独立节点——哪个镜头不满意只需局部重跑，上游已确认的画面完全保留，跑通的流水线还能保存为模板批量复用。</p>
+
+      <div class="editorial-aside">
+        <div class="aside-label">3D Director Stage &amp; Dual Entry · 导演控制与双入口</div>
+        <p>为了解决 AI 视频最顽固的一致性与可控性难题，LibTV 引入了角色三视图资产库、多宫格多角度分镜切分以及灯光机位预设，并推出了标志性的 <strong>3D 导演台</strong>：允许创作者先在轻量级 3D 空间里摆好人物站位、场景布局和摄像机机位，再驱动多视角画面生成，用确定性的空间几何把概率模型的输出框在可控范围内。此外，它从架构层面设计了“人类与 AI Agent 双入口”——专业导演用画布精细打磨，外部 Agent（例如适配 OpenClaw 的 CLI 与 Skill，以及各类办公 Agent）也能通过标准接口接管片场，甚至衍生出用代码脚本批量生成视频的玩法。</p>
+      </div>
+
+      <p>在生态卡位上，LibTV 一面向下绑定番茄小说、阅文、点众等网文版权方并推出剧场业务，深扎进 AI 短剧工作室的日常生产；<strong>一面通过“模型竞技场（LibTV Arena）”的盲测机制和频频拿下前沿模型的全球首发，将自己手里集中的付费创作者流量转化成了对上游的话语权。</strong>到 2026 年中后期，在字节的即梦（围绕 Seedance 与抖音/红果生态闭环）和快手的可灵（围绕自研物理写实模型与企业 API）各自发力的格局下，国内许多重度 AI 短剧和商业视频工作室形成了混合工作习惯——需要特定单镜头表现时调用即梦或可灵，而把多集项目的宏观画布统筹、角色资产管理以及跨厂商模型混搭留在 LibTV 中。</p>
+      <p>与此同时，始终不自研底座的结构性代价也清晰地摆在台面上：由于高比例的营业成本需要用来采购外部模型 API，叠加为了争夺创作者心智而展开的激烈低价补贴，平台的毛利空间长期承压；为了平衡算力成本，平台采取了“月度未用完积分到期清零”的会员计费方式，在创作者社群中也伴随着关于积分透明度、高峰期排队限并发以及画质稳定性的持续讨论。而在上游大厂也开始在自家平台里适度引入外部模型、补齐短剧工作室功能的 2026 年末，坚持纯应用聚合与渠道化路线的演语科技，正筹备走向独立资本市场。</p>
+    </div>
+  </section>
+
+  <!-- Colophon -->
+  <div class="colophon">
+    <div class="colophon-mark">— 完 —</div>
+    <div>统计时间截至 2026 年 12 月 · 基于公开报道与官方技术披露整理</div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="tide-lightbox" id="tideLightbox" role="dialog" aria-modal="true" aria-label="插图预览">
+  <button class="tide-lightbox-close" id="tideLightboxClose" type="button">ESC 关闭</button>
+  <img id="tideLightboxImg" src="" alt="" />
+  <p class="tide-lightbox-caption" id="tideLightboxCaption"></p>
+</div>
+
+<script>
+(function () {
+  var lightbox = document.getElementById('tideLightbox');
+  var img = document.getElementById('tideLightboxImg');
+  var caption = document.getElementById('tideLightboxCaption');
+  var closeBtn = document.getElementById('tideLightboxClose');
+  if (!lightbox) return;
+
+  function openLightbox(src, text) {
+    img.src = src;
+    img.alt = text || '';
+    caption.textContent = text || '';
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-tide-lightbox]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      openLightbox(el.getAttribute('data-tide-lightbox'), el.getAttribute('data-caption'));
+    });
+  });
+
+  closeBtn.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function (e) {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+  });
+})();
+</script>

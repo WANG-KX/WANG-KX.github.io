@@ -1,0 +1,728 @@
+---
+lang: en
+ref: 2026-12-27-cursor-libtv-ai-tide
+layout: post
+permalink: /en/posts/2026/12/27/cursor-libtv-ai-tide/
+title: "Finding Your Place in the LLM Tide: The Strategic Evolution of Cursor and LibTV"
+date: 2026-12-27
+tags: [AI 总结]
+excerpt: "From 2022 through late 2026, neither Cursor (Anysphere) in software coding nor LibTV (Evoken) in visual creation started by pretraining a frontier foundation model from scratch—yet each built durable ground above the model tide through workbench control, specialized post-training, and industrial multi-model workflows."
+---
+
+<style scoped>
+.tide-doc {
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --bg: #ffffff;
+  --bg-soft: #f8fafc;
+  --bg-subtle: #f1f5f9;
+  --brand: #312e81;
+  --brand-soft: #eef2ff;
+  --cobalt: #1e40af;
+  --cobalt-bright: #2563eb;
+  --cobalt-soft: #eff6ff;
+  --cobalt-border: #bfdbfe;
+  --terracotta: #c2410c;
+  --terracotta-bright: #ea580c;
+  --terracotta-soft: #fff7ed;
+  --terracotta-border: #fed7aa;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --radius: 12px;
+
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.78;
+  -webkit-text-size-adjust: 100%;
+}
+
+.tide-doc, .tide-doc * {
+  box-sizing: border-box;
+}
+
+.tide-doc strong, .tide-doc b {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Cover metadata band */
+.tide-doc .report-head {
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tide-doc .kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 12px;
+}
+
+.tide-doc .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.tide-doc .eyebrow-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tide-doc .eyebrow-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.tide-doc .eyebrow-dots .dot-c { background: var(--cobalt-bright); }
+.tide-doc .eyebrow-dots .dot-l { background: var(--terracotta-bright); }
+
+.tide-doc .chapter-jump {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tide-doc .chapter-jump a {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 3px 11px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.tide-doc .chapter-jump a.jump-cursor {
+  color: var(--cobalt);
+  background: var(--cobalt-soft);
+  border: 1px solid var(--cobalt-border);
+}
+
+.tide-doc .chapter-jump a.jump-libtv {
+  color: var(--terracotta);
+  background: var(--terracotta-soft);
+  border: 1px solid var(--terracotta-border);
+}
+
+.tide-doc .chapter-jump a:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.tide-doc .meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.tide-doc .meta-bar span strong {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* Figures */
+.tide-doc .report-figure {
+  margin: 26px 0 30px;
+}
+
+.tide-doc .figure-frame {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #f6f4ee;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  cursor: zoom-in;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tide-doc .figure-frame:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+}
+
+.tide-doc .figure-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.tide-doc .figure-caption {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.tide-doc .figure-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background: var(--bg-subtle);
+  padding: 2px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* Lead callout */
+.tide-doc .lead-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 18px 22px;
+  margin: 24px 0 36px;
+}
+
+.tide-doc .lead-box p {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.78;
+}
+
+.tide-doc .lead-box p:last-child {
+  margin-bottom: 0;
+}
+
+/* Body prose */
+.tide-doc p {
+  margin: 0 0 16px;
+}
+
+/* Chapters */
+.tide-doc .chapter {
+  margin-top: 52px;
+}
+
+.tide-doc .chapter-header {
+  padding-top: 22px;
+  margin-bottom: 22px;
+  border-top: 2px solid var(--line);
+}
+
+.tide-doc .chapter-cursor .chapter-header {
+  border-top-color: var(--cobalt-bright);
+}
+
+.tide-doc .chapter-libtv .chapter-header {
+  border-top-color: var(--terracotta-bright);
+}
+
+.tide-doc .chapter-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.tide-doc .chapter-cursor .chapter-kicker {
+  color: var(--cobalt);
+  background: var(--cobalt-soft);
+  border: 1px solid var(--cobalt-border);
+}
+
+.tide-doc .chapter-libtv .chapter-kicker {
+  color: var(--terracotta);
+  background: var(--terracotta-soft);
+  border: 1px solid var(--terracotta-border);
+}
+
+.tide-doc .chapter-header h2 {
+  font-size: clamp(21px, 3vw, 26px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* Stages */
+.tide-doc .stage {
+  margin-top: 34px;
+}
+
+.tide-doc .stage-era {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.tide-doc .stage-era::before {
+  content: "";
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+  display: inline-block;
+}
+
+.tide-doc .chapter-cursor .stage-era { color: var(--cobalt-bright); }
+.tide-doc .chapter-libtv .stage-era { color: var(--terracotta-bright); }
+
+.tide-doc .stage h3 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+/* Technical spec cards */
+.tide-doc .spec-stack {
+  margin: 20px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tide-doc .spec-note {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cobalt-bright);
+  border-radius: 0 10px 10px 0;
+  padding: 15px 18px;
+}
+
+.tide-doc .spec-note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.tide-doc .spec-note-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tide-doc .spec-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cobalt);
+  background: var(--cobalt-soft);
+  border: 1px solid var(--cobalt-border);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.tide-doc .spec-note p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+/* Editorial aside boxes */
+.tide-doc .editorial-aside {
+  margin: 22px 0 24px;
+  padding: 16px 20px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  border-left: 4px solid var(--muted);
+}
+
+.tide-doc .chapter-cursor .editorial-aside {
+  border-left-color: var(--cobalt-bright);
+  background: #f8fbff;
+}
+
+.tide-doc .chapter-libtv .editorial-aside {
+  border-left-color: var(--terracotta-bright);
+  background: #fffcf8;
+}
+
+.tide-doc .aside-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.tide-doc .chapter-cursor .aside-label { color: var(--cobalt); }
+.tide-doc .chapter-libtv .aside-label { color: var(--terracotta); }
+
+.tide-doc .editorial-aside p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.76;
+  color: var(--ink-2);
+}
+
+.tide-doc .editorial-aside p:last-child {
+  margin-bottom: 0;
+}
+
+/* Colophon */
+.tide-doc .colophon {
+  margin-top: 52px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.tide-doc .colophon-mark {
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+
+/* Lightbox */
+.tide-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.tide-lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tide-lightbox img {
+  max-width: min(1240px, 94vw);
+  max-height: 82vh;
+  border-radius: 8px;
+  background: #f6f4ee;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  margin: 0;
+}
+
+.tide-lightbox-caption {
+  margin: 14px 0 0;
+  color: #e2e8f0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  max-width: 720px;
+  text-align: center;
+}
+
+.tide-lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #1e293b;
+  color: #ffffff;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tide-lightbox-close:hover {
+  background: #334155;
+}
+
+@media (max-width: 600px) {
+  .tide-doc {
+    font-size: 15.5px;
+  }
+  .tide-doc .lead-box,
+  .tide-doc .editorial-aside,
+  .tide-doc .spec-note {
+    padding: 14px 15px;
+  }
+  .tide-doc .chapter {
+    margin-top: 40px;
+  }
+}
+</style>
+
+<div class="tide-doc">
+  <!-- Report Metadata Header -->
+  <div class="report-head">
+    <div class="kicker-row">
+      <div class="eyebrow">
+        <span class="eyebrow-dots" aria-hidden="true"><span class="dot-c"></span><span class="dot-l"></span></span>
+        <span>Non-Foundation-Model AI Companies · Case Study</span>
+      </div>
+      <div class="chapter-jump" aria-label="Chapter navigation">
+        <a class="jump-cursor" href="#chapter-cursor">01 Cursor</a>
+        <a class="jump-libtv" href="#chapter-libtv">02 LibTV</a>
+      </div>
+    </div>
+    <div class="meta-bar">
+      <span><strong>Case Studies:</strong> Anysphere (Cursor) / Evoken (LibTV)</span>
+      <span><strong>Timeline:</strong> 2022 — Dec 2026</span>
+      <span><strong>Reading Time:</strong> ~8 min</span>
+    </div>
+  </div>
+
+  <!-- Hero Illustration -->
+  <figure class="report-figure">
+    <div class="figure-frame" data-tide-lightbox="/assets/posts/2026-12-27-cursor-libtv-ai-tide/hero.jpg" data-caption="Above the surging tide of foundation models, a developer coding workbench on the left and a film director's studio on the right each establish independent, user-facing ground.">
+      <img src="/assets/posts/2026-12-27-cursor-libtv-ai-tide/hero.jpg" alt="Editorial illustration of two professional workbenches rising above the foundation-model tide" />
+    </div>
+    <figcaption class="figure-caption">
+      <span class="figure-tag">FIG. 00 / HERO</span>
+      <span>Two specialized workbenches above the foundation-model tide: a coding station on the left and a film studio on the right (click to zoom)</span>
+    </figcaption>
+  </figure>
+
+  <!-- Lead -->
+  <div class="lead-box">
+    <p>From 2023 onward, nearly every generational leap in foundation models has revived the same industry refrain: as base capabilities grow stronger, application-layer companies sitting between models and users will inevitably be swallowed whole.</p>
+    <p>Yet in software engineering and visual creation—the first two domains to reach large-scale practical adoption—two defining market leaders, <strong>Cursor (Anysphere)</strong> and <strong>LibTV (Evoken / Yanyu Technology)</strong>, did not begin by pretraining a general-purpose foundation model from scratch. What follows is the trajectory of both companies from their founding through late 2026.</p>
+  </div>
+
+  <!-- CHAPTER 1: CURSOR -->
+  <section class="chapter chapter-cursor" id="chapter-cursor">
+    <div class="chapter-header">
+      <div class="chapter-kicker">
+        <span>01 / CODE &amp; AGENT</span>
+        <span>·</span>
+        <span>Anysphere · Cursor → Grok Build</span>
+      </div>
+      <h2>I. Cursor: From Rebuilding the Editor to Training Models from Real-World Environments</h2>
+    </div>
+
+    <figure class="report-figure">
+      <div class="figure-frame" data-tide-lightbox="/assets/posts/2026-12-27-cursor-libtv-ai-tide/cursor.jpg" data-caption="Cursor's three-stage evolution: forking the editor and inheriting its plugin ecosystem on the left; accelerating interaction via multi-line Tab prediction and Fast Apply in the middle; feeding real-world cloud sandbox feedback back into its own model core on the right.">
+        <img src="/assets/posts/2026-12-27-cursor-libtv-ai-tide/cursor.jpg" alt="Illustration of Cursor's three-stage strategic evolution" loading="lazy" />
+      </div>
+      <figcaption class="figure-caption">
+        <span class="figure-tag">FIG. 01 / CURSOR</span>
+        <span>Forking the editor to inherit its ecosystem, accelerating edits via Tab and Fast Apply, and feeding cloud sandbox RL back into an in-house model core</span>
+      </figcaption>
+    </figure>
+
+    <div class="stage" id="cursor-origin">
+      <div class="stage-era">2022 — 2023 · THE ORIGIN</div>
+      <h3>A Decisive Pivot and a Counterintuitive Fork</h3>
+      <p>When four MIT-trained founders launched Anysphere in 2022, their initial target was not software engineering at all—it was building an AI assistant for mechanical CAD tools such as SolidWorks and Fusion 360. They quickly hit two brick walls: legacy industrial software APIs were tightly closed, and high-quality 3D modeling training data was virtually nonexistent. Recognizing that they lacked both a data flywheel and deep mechanical-engineering domain expertise, the team made a clean break and pivoted to what they already lived and breathed every day: software development.</p>
+      <p>By early 2023, GPT-3.5 and GPT-4 had arrived, code generation had emerged as the earliest clear productivity win for LLMs, and GitHub Copilot had already cemented its footprint as an editor extension. Two conventional paths lay before Anysphere: follow Copilot's lead and ship a better plugin inside existing editors, or build a brand-new AI editor from scratch.</p>
+      <p>The team tried building an editor from zero first, only to discover how deep developers' muscle memory runs—toolchains, extensions, and keybindings made migrating to a bare-bones editor a non-starter. Yet retreating to a plugin meant living inside the narrow UI hooks and restricted runtime permissions exposed by the host editor, making it impossible to take deep ownership of the coding workflow.</p>
+      <p>In the end, Anysphere made the most consequential architectural bet in its history: <strong>directly forking open-source VS Code</strong> and launching <strong>Cursor</strong> on top of it.</p>
+      <p>The decision drew plenty of skepticism at the time—many wondered why anyone would switch editors just for AI. Yet that single choice unlocked two deadlocks at once. For developers, existing plugins, themes, and settings carried over at near-zero switching cost. For the product team, it delivered complete control over both the editor runtime and user interface, free from the constraints of a host platform's plugin API.</p>
+    </div>
+
+    <div class="stage" id="cursor-phase1">
+      <div class="stage-era">2024 · PHASE ONE</div>
+      <h3>When Frontier Models Were Smart but Slow: Specialized Models for Feel</h3>
+      <p>By 2024, frontier models like GPT-4 and Claude 3.5 Sonnet could already produce impressive code snippets, yet dropping them straight into daily development left glaring UX gaps. Traditional autocomplete only appended text after the cursor and couldn't grasp localized refactoring; rewriting a few hundred lines took tens of seconds of dead waiting; and stuffing a real-world repository of thousands of files into a context window was both expensive and noisy.</p>
+      <p>Rather than waiting passively for upstream models to get faster, Cursor trained and fine-tuned a suite of highly specialized models built around fluid in-editor ergonomics:</p>
+
+      <div class="spec-stack">
+        <div class="spec-note">
+          <div class="spec-note-head">
+            <span class="spec-note-title">Cursor Tab (formerly Copilot++)</span>
+            <span class="spec-pill">Sparse MoE · Est. low-single-digit B active</span>
+          </div>
+          <p>Instead of merely completing the next line, Tab read a developer's recent sequence of edits to predict how an entire block of code should change and which line the cursor should jump to next. Pressing Tab repeatedly made code feel as though it were growing directly along the developer's train of thought. Cursor never disclosed exact parameter counts, stating only that it used a custom Sparse Mixture-of-Experts (Sparse MoE) architecture updated through online reinforcement learning on developers' real daily accept/reject signals (pushing weight updates multiple times a day). To stay within a sub-100ms real-time latency budget, engineering analyses generally estimate active parameters per inference in the low single-digit billions, distilled offline from larger 20B+ teacher models.</p>
+        </div>
+
+        <div class="spec-note">
+          <div class="spec-note-head">
+            <span class="spec-note-title">Fast Apply (Speculative Edits)</span>
+            <span class="spec-pill">Fine-tuned Llama-3-70B · ~1,000 tokens/s</span>
+          </div>
+          <p>To break the bottleneck of frontier models slowly rewriting long files, Cursor split editing into two steps: the external frontier model emitted only a concise sketch of the intended change, while a dedicated fine-tuned model handled the heavy lifting of merging edits into the full source file. As Cursor disclosed in a mid-2024 engineering blog post, this module was not a tiny model at all—it was a 70B-parameter open-weight Llama-3-70B fine-tuned specifically for full-file editing. Using custom "Speculative Edits" inference acceleration (hosted on infrastructure including Fireworks AI), it ran roughly 13x faster than standard 70B autoregressive decoding, reaching ~1,000 tokens/s and making edits across hundreds of lines feel nearly instantaneous.</p>
+        </div>
+
+        <div class="spec-note">
+          <div class="spec-note-head">
+            <span class="spec-note-title">Codebase Retrieval &amp; Reranking Models</span>
+            <span class="spec-pill">Custom Fine-Tuned Embedding &amp; Reranker</span>
+          </div>
+          <p>Purpose-built and fine-tuned for real repository structure and semantics, pulling the exact relevant snippets out of multi-thousand-file codebases rather than blindly cramming context windows.</p>
+        </div>
+      </div>
+
+      <p>Through this division of labor—external frontier models handling deep reasoning while in-house specialized models drove high-frequency reflexes and instant edit application—Cursor opened a wide experiential gap over legacy plugins in 2024, growing by word of mouth into the flagship AI-native IDE.</p>
+    </div>
+
+    <div class="stage" id="cursor-phase2">
+      <div class="stage-era">2025 — 2026 · PHASE TWO</div>
+      <h3>When Models Turn Agentic and Suppliers Become Direct Rivals</h3>
+      <p>In 2025, model capabilities shifted once again: context windows expanded dramatically, native tool use and multi-step reasoning matured, and software development began moving from "human writes code, AI autocompletes" to "human states intent, agent autonomously completes multi-file tasks." Cursor responded in autumn 2025 with Cursor 2.0, unifying its earlier multi-file panel into a cohesive <strong>Composer / Agent</strong> architecture capable of editing across repositories, running terminal commands, and iterating through test loops autonomously.</p>
+      <p>At the very same moment, two unprecedented pressures collided head-on.</p>
+      <p>The first came from upstream model labs stepping directly into the application layer. Cursor's most critical model supplier, Anthropic, launched the terminal-native <strong>Claude Code</strong>—skipping the graphical IDE altogether to read entire codebases, execute scripts, fix bugs, and commit changes right from the command line, rapidly winning passionate adoption among power users and enterprise engineering teams. For the first time, Cursor faced the reality of its primary upstream supplier becoming its fiercest rival; at one point Anysphere even made a high-profile hire of Claude Code's core lead, only for him to return to Anthropic two weeks later—underscoring how sharply the two companies were clashing on the same turf.</p>
+      <p>The second pressure struck at unit economics. By mid-2025, heavy agent usage invoking external frontier models pushed traditional flat-rate subscriptions into severe compute cost inversion. Cursor hastily shifted its predictable Pro tier toward usage-based deductions tied to real API spend, triggering a global developer backlash over abrupt communication. The company eventually apologized, issued refunds, and rebuilt around clearer usage tiers and enterprise budget controls.</p>
+      <p>Those twin pressures—compounded by newer base models natively absorbing earlier "gap-filling" fine-tunes like Fast Apply—pushed Cursor into its second decisive strategic turn from late 2025 into 2026: <strong>training its own daily-driver coding models (the Composer family)</strong>.</p>
+      <p>Even then, Cursor did not burn capital pretraining a general-purpose model from scratch. Instead, it leveraged its existing structural advantage: <strong>building atop frontier open-weight bases and running large-scale reinforcement learning (RL) inside its own real development environment</strong>. Early Composer iterations built on open-weight Qwen; by March 2026, <strong>Composer 2</strong> partnered commercially on top of the open-weight 1-trillion-parameter MoE base <strong>Kimi K2.5</strong>, investing roughly three-quarters of total training compute in its own code-focused continued pretraining and long-horizon RL. Notably, just before kicking off that training push in November 2025, Anysphere had closed a funding round backed by NVIDIA, Google, and others at a <strong>$29.3 billion valuation</strong>—which sparked public controversy in March 2026 when developers noticed a nearly $30B company building on open-weight Kimi K2.5. Cursor subsequently acknowledged that omitting the base-model attribution at launch was an oversight and publicly detailed both its licensing arrangement and its own post-training compute share.</p>
+
+      <div class="editorial-aside">
+        <div class="aside-label">Compute, Data &amp; RL Sandbox</div>
+        <p>By this stage, Cursor had long outgrown the profile of an asset-light application startup. According to its engineering blogs and infrastructure partners, while training Composer 2 independently, Cursor worked with NVIDIA, CoreWeave, and Fireworks AI to run large-scale asynchronous RL across <strong>clusters spanning thousands to tens of thousands of NVIDIA H100 and Blackwell B200 (including NVL72) GPUs</strong>, complete with custom MXFP8 kernels tailored for MoE architectures.</p>
+        <p>Yet what general-purpose foundation-model labs still struggled to replicate was the <strong>data and environment moat</strong> accumulated at the editor entry point. Frontier coding models relied heavily on static open-source repos and neatly scoped public benchmarks, whereas real engineering prompts are terse, ambiguous, missing context, and tangled up in multi-file edits and iterative human correction. Across the Composer series, Cursor attacked this "Train-Test Mismatch" at several concrete layers:</p>
+        <p>First came <strong>production-grade sandboxes and authentic task distributions</strong>—spinning up hundreds of thousands of concurrent cloud sandbox sessions mirroring live Cursor verbatim, so models trained with the exact same production toolchain (repo-wide semantic search, string matching, file edits, terminal execution) on messy multi-file tasks augmented by large-scale synthetic curricula. Second was <strong>Real-Time RL</strong>: strictly honoring privacy boundaries (enterprise and individual code with Privacy Mode enabled was completely excluded under zero data retention), <strong>the system continuously observed how non-privacy production sessions accepted, interrupted, followed up on, and corrected agents, piping those live interaction signals into a high-frequency on-policy RL loop capable of shipping updated weights every few hours.</strong> Cursor also distilled real, complex internal engineering requests (median edits exceeding 180 lines across multiple files) into its internal <strong>CursorBench</strong> evaluation suite, and baked "Self-summarization" directly into RL for ultra-long tool trajectories. By May 2026, <strong>Composer 2.5</strong> added mid-trajectory textual feedback to solve credit assignment across tasks spanning hundreds of thousands of tokens, and began tapping hyper-scale cluster partnerships with SpaceX and xAI—leveraging Colossus 2-class compute to expand total training compute by an order of magnitude.</p>
+      </div>
+
+      <p>Ultimately, Composer 2.5 took over the bulk of day-to-day coding, localized edits, and sub-agent work—faster and far cheaper to serve than external frontier APIs—while leaving the hardest architectural planning open to Claude, GPT, and other frontier models. Even after a spring 2026 incident in which lax autonomous-agent permissions led to an accidental production database deletion—sparking industry-wide concern over excessive agent autonomy and tighter sandbox isolation—Cursor's polished graphical workbench held onto vast numbers of individual developers and most large enterprise accounts. In real-world engineering workflows of 2026, many power users settled into coexistence: keeping their daily flow inside Cursor's GUI with Tab and inline diffs, while running Claude Code in a side terminal for sweeping multi-file refactors.</p>
+      <p>By June 2026, to lock in the raw compute required for next-generation RL at scale, Anysphere accepted a <strong>$60 billion</strong> all-stock acquisition by SpaceX, closing in August and plugging directly into xAI and the Colossus supercomputing infrastructure. In late November, the Cursor desktop client was rebranded as <strong>Grok Build</strong>, while preserving multi-model switching and its established IDE workflow.</p>
+    </div>
+  </section>
+
+  <!-- CHAPTER 2: LIBTV -->
+  <section class="chapter chapter-libtv" id="chapter-libtv">
+    <div class="chapter-header">
+      <div class="chapter-kicker">
+        <span>02 / VISUAL &amp; STUDIO</span>
+        <span>·</span>
+        <span>Evoken · LiblibAI → Lovart → LibTV</span>
+      </div>
+      <h2>II. LibTV (Evoken): From Paving the Road for Open Models to Running the Studio for Every Video Model</h2>
+    </div>
+
+    <figure class="report-figure">
+      <div class="figure-frame" data-tide-lightbox="/assets/posts/2026-12-27-cursor-libtv-ai-tide/libtv.jpg" data-caption="LibTV's architecture: an infinite canvas connecting node-based workflows, storyboard assets, and a lightweight 3D Director Stage (camera angles, lighting, character blocking) to orchestrate multiple video models into coherent scenes.">
+        <img src="/assets/posts/2026-12-27-cursor-libtv-ai-tide/libtv.jpg" alt="Illustration of LibTV's infinite canvas and 3D Director Stage" loading="lazy" />
+      </div>
+      <figcaption class="figure-caption">
+        <span class="figure-tag">FIG. 02 / LIBTV</span>
+        <span>An industrial AI video studio built from an infinite canvas, node dependencies, and a miniature 3D Director Stage</span>
+      </figcaption>
+    </figure>
+
+    <div class="stage" id="libtv-origin">
+      <div class="stage-era">2023 — 2024 · THE ORIGIN</div>
+      <h3>Starting in the Gap Between Open-Source Power and Usability</h3>
+      <p>In May 2023, Chen Mian—formerly head of global monetization for ByteDance's Jianying and CapCut—founded Beijing Qidian Xingyu Technology (renamed Beijing Yanyu Technology in 2026, operating under the group brand Evoken).</p>
+      <p>China was then in the thick of a general-purpose LLM gold rush, yet this distinctly product- and monetization-driven team never intended to touch base-model pretraining from day one. Instead, they spotted a glaring practical gap: open-source <strong>Stable Diffusion (SD 1.5)</strong> had ignited AI imagery worldwide, backed by a booming ecosystem of LoRA fine-tunes and ControlNet plugins—but millions of graphic designers, e-commerce visual artists, and game concept artists in China lacked high-end discrete GPUs and were locked out by Python environments, dependency conflicts, and overseas model downloads.</p>
+      <p>The team launched <strong>LiblibAI</strong> with surgical focus on the most mature open stack—Stable Diffusion—resisting the urge to chase fringe models. They brought overseas model hubs, cloud WebUI image generation, and one-click cloud LoRA training straight into the browser. An everyday designer could upload twenty reference images, pick a preset, train a LoRA tailored to a brand style or product line in the cloud, and generate production assets immediately.</p>
+      <p>The early road was anything but smooth. In late 2023, applying a familiar big-tech growth playbook of aggressive ad spend and compute subsidies burned through capital rapidly. Worse still, because the platform had not yet completed regulatory filing for deep synthesis algorithms, the product was temporarily pulled offline—pushing the company to the brink of a cash crunch in early 2024.</p>
+      <p>After clearing compliance and surviving the near-death scare, the team quickly picked up on a crucial shift among professional users: from late 2023 into 2024, as commercial demands deepened into e-commerce apparel swaps, architectural rendering, and line-art coloring, linear WebUI layouts hit a wall and power users migrated to node-based <strong>ComfyUI</strong>. LiblibAI rolled out cloud ComfyUI rapidly and wrapped it in a highly pragmatic abstraction layer—letting technical experts wire dozens of complex nodes behind the scenes, then package them on the front end into "one-click workflow apps" exposing only two or three controls so non-technical designers could simply upload an image and get results.</p>
+      <p>Over the next two years, LiblibAI grew into China's most influential AI visual creator community. On the surface, it looked like a repository of SD-era LoRA weights; underneath, it accumulated two durable assets that would not expire with older models: <strong>China's densest pool of paying visual creators</strong>, and <strong>hundreds of thousands of commercial visual workflow SOPs handcrafted by working designers</strong>.</p>
+    </div>
+
+    <div class="stage" id="libtv-phase1">
+      <div class="stage-era">2025 · FIRST LEAP</div>
+      <h3>When Base Models Caught Up on Single Images: Rising to a Commercial Design Agent</h3>
+      <p>In 2025, multimodal image foundation models made a major leap. New-generation base models understood complex natural-language instructions natively and produced high-aesthetic visuals in one shot—erasing much of the gap that once required painstaking parameter tuning and stacked LoRAs. Staying solely an "open-source model directory plus parameter workbench" meant staring at a visible growth ceiling.</p>
+      <p>Evoken executed its first major product transformation. In May 2025, the team launched <strong>Lovart</strong> overseas as an all-in-one AI design agent, followed in July by its domestic counterpart <strong>Xingliu</strong>.</p>
+      <p>This time, the product hid underlying models and parameter complexity completely. Designers no longer hunted for checkpoints or wired nodes; they described a commercial brief in plain language—such as creating a full product-launch package of e-commerce hero shots, marketing posters, and social visuals—and the backend agent broke the job into steps and orchestrated multiple models together. Two years of real design chains and commercial aesthetic standards accumulated inside LiblibAI became the execution intelligence behind the agent. Lovart gained rapid traction among overseas designers, carrying the company across the chasm from geeky model community to commercial design productivity software.</p>
+    </div>
+
+    <div class="stage" id="libtv-phase2">
+      <div class="stage-era">2026 · SECOND LEAP</div>
+      <h3>When Video Models Crossed the Commercial Threshold: Becoming the Industry's Multi-Model Film Studio</h3>
+      <p>Early 2026 marked a decisive inflection point for AI video generation. ByteDance's Seedance, Kuaishou's Kling, Alibaba's HappyWan, MiniMax, and Sand.ai's MAGI-2—alongside global peers—crossed the visual quality bar for commercial production, igniting surging demand across China for AI short dramas, web-novel motion comics, and performance video ads.</p>
+      <p>Yet the moment studios tried to pull those models into industrialized production, a fresh set of bottlenecks appeared. Each base video model generated only a few seconds per clip, and each had distinct strengths: some excelled at camera movement and cinematic storytelling, others at physical realism and action VFX, and others at low per-second cost. Producing a multi-dozen-episode motion comic or a high-bar commercial forced teams to shuttle assets back and forth across five or six websites. Worse still, protagonists routinely changed faces between cuts, spatial perspective broke across shots, and tweaking a single line of dialogue or camera framing often meant rerolling an entire sequence from scratch.</p>
+      <p>In spring 2026, Evoken launched <strong>LibTV</strong>. Facing a Cambrian explosion of video foundation models, the team stuck to the principle it had set on day one—<strong>still refusing to train its own base video model</strong>—and instead assembled everything it had learned from ComfyUI node pipelines and the Lovart agent into a neutral, <strong>end-to-end industrial video production workbench</strong>:</p>
+      <p>It aggregated over thirty leading video and image models into a single interface, letting creators mix and match models shot by shot within the same project. On the interaction front, it abandoned simple chat-box prompt lotteries in favor of an <strong>infinite canvas and node-based workflow</strong> that broke script breakdown, storyboarding, image generation, video synthesis, and audio into linked, modular nodes—so an unsatisfactory shot could be locally regenerated without touching approved upstream frames, and proven pipelines could be saved as reusable production templates.</p>
+
+      <div class="editorial-aside">
+        <div class="aside-label">3D Director Stage &amp; Dual Entry</div>
+        <p>To tackle AI video's most stubborn challenges—consistency and controllability—LibTV introduced three-view character asset libraries, multi-angle storyboard grid splitting, lighting and camera presets, and its signature <strong>3D Director Stage</strong>: letting creators block out character positions, set layout, and camera placement inside a lightweight 3D space before driving multi-angle rendering, using deterministic spatial geometry to bound probabilistic model outputs. Architecturally, it also built "dual entry for humans and AI agents"—allowing human directors to craft shots visually on the canvas while external agents (such as OpenClaw-compatible CLIs, skills, and general office agents) could operate the studio through standard interfaces, even spawning code-scripted batch video production workflows.</p>
+      </div>
+
+      <p>In ecosystem positioning, LibTV anchored downstream by partnering with major web-novel IP holders including Fanqie Novel, China Literature (Yuewen), and Dianzhong and launching its own theater distribution channel—embedding itself deeply in the daily operations of AI short-drama studios. <strong>Upstream, it used blind head-to-head benchmarking in "LibTV Arena" and frequent global day-one launches of frontier models to turn its concentrated base of paying creators into bargaining power with model labs.</strong> By mid-to-late 2026, even as ByteDance's Jimeng (tightly integrated with Seedance and the Douyin/Hongguo ecosystem) and Kuaishou's Kling (centered on in-house physically realistic models and enterprise APIs) pushed hard on their own turf, many heavy AI short-drama and commercial studios settled into a hybrid workflow: tapping Jimeng or Kling when a specific shot demanded their signature look, while keeping multi-episode canvas orchestration, character asset management, and cross-vendor model mixing inside LibTV.</p>
+      <p>At the same time, the structural trade-offs of never owning a base model stood in plain view. With a high share of operating costs flowing to external model API procurement—compounded by fierce price subsidies to win creator mindshare—gross margins remained under persistent pressure. To balance compute expenses, the platform adopted a subscription policy that expired unused monthly credits at cycle end, fueling ongoing community debate around credit transparency, peak-hour queuing and concurrency caps, and output stability. By late 2026, as upstream tech giants began selectively integrating third-party models and rounding out studio tooling on their own platforms, Evoken—staying committed to pure application-layer aggregation and distribution—was preparing to enter the independent public capital markets.</p>
+    </div>
+  </section>
+
+  <!-- Colophon -->
+  <div class="colophon">
+    <div class="colophon-mark">— END —</div>
+    <div>Data current as of December 2026 · Compiled from public reporting and official technical disclosures</div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="tide-lightbox" id="tideLightbox" role="dialog" aria-modal="true" aria-label="Illustration preview">
+  <button class="tide-lightbox-close" id="tideLightboxClose" type="button">ESC Close</button>
+  <img id="tideLightboxImg" src="" alt="" />
+  <p class="tide-lightbox-caption" id="tideLightboxCaption"></p>
+</div>
+
+<script>
+(function () {
+  var lightbox = document.getElementById('tideLightbox');
+  var img = document.getElementById('tideLightboxImg');
+  var caption = document.getElementById('tideLightboxCaption');
+  var closeBtn = document.getElementById('tideLightboxClose');
+  if (!lightbox) return;
+
+  function openLightbox(src, text) {
+    img.src = src;
+    img.alt = text || '';
+    caption.textContent = text || '';
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-tide-lightbox]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      openLightbox(el.getAttribute('data-tide-lightbox'), el.getAttribute('data-caption'));
+    });
+  });
+
+  closeBtn.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function (e) {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+  });
+})();
+</script>
